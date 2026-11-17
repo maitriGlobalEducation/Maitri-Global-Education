@@ -33,10 +33,20 @@ export default async function ExploreAreaPage({ params }: Props) {
     .lean();
 
   return (
-    <main className="min-h-screen bg-white">
+    <main data-navbar-theme="dark" className="min-h-screen bg-white">
       {/* Page heading */}
-      <section className="bg-zinc-950 px-5 py-30 text-white sm:px-8">
+      <section className="bg-[#242124] px-5 py-30 text-white sm:px-8">
         <div className="mx-auto max-w-7xl">
+          <div className="mb-6 flex items-center gap-2 text-sm text-white/50">
+            <Link href="/" className="transition-colors hover:text-white">
+              Home
+            </Link>
+
+            <span>/</span>
+            <span>explore</span>
+            <span>/</span>
+            <span className="text-[#D4AF37]">{area.name}</span>
+          </div>
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#D4AF37]">
             Explore Universities
           </p>

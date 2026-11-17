@@ -3,6 +3,9 @@ import Link from "next/link";
 import { Phone, Send } from "lucide-react";
 import { siFacebook, siInstagram, siYoutube } from "simple-icons";
 
+import { connectDB } from "@/lib/mongodb";
+import ExploreArea from "@/models/ExploreArea";
+
 const quickLinks = [
   { label: "Undergraduate Courses", href: "/undergraduate-courses" },
   { label: "Master/Phd. Courses", href: "/masters-courses" },
@@ -23,51 +26,45 @@ const countries = [
   { label: "Ukraine", href: "/countries/ukraine" },
 ];
 
-const careerAreas = [
-  { label: "Art, Fashion & Design", href: "/career-areas/art-fashion-design" },
-  {
-    label: "Business & Management",
-    href: "/career-areas/business-management",
-  },
-  {
-    label: "Film, Animation, Media & Acting",
-    href: "/career-areas/film-animation-media-acting",
-  },
-  {
-    label: "Hospitality & Culinary Arts",
-    href: "/career-areas/hospitality-culinary-arts",
-  },
-  {
-    label: "Engineering, Humanities & Social Sciences",
-    href: "/career-areas/engineering-humanities-social-sciences",
-  },
-];
-
 const courses = [
   { label: "Portfolio Preparation", href: "/courses/portfolio-preparation" },
   { label: "Italian Language Course", href: "/courses/italian-language" },
 ];
 
-const footerSections = [
-  {
-    title: "Quick Links",
-    links: quickLinks,
-  },
-  {
-    title: "Countries",
-    links: countries,
-  },
-  {
-    title: "Career Areas",
-    links: careerAreas,
-  },
-  {
-    title: "Courses",
-    links: courses,
-  },
-];
+export default async function Footer() {
+  await connectDB();
 
-export default function Footer() {
+  const areas = await ExploreArea.find({})
+    .select("name slug")
+    .sort({ name: 1 })
+    .lean();
+
+  // Dynamically generate career area links
+  const careerAreas = areas.map((area) => ({
+    label: area.name,
+    href: `/areas/${area.slug}`,
+  }));
+
+  // Footer sections
+  const footerSections = [
+    {
+      title: "Quick Links",
+      links: quickLinks,
+    },
+    {
+      title: "Countries",
+      links: countries,
+    },
+    {
+      title: "Career Areas",
+      links: careerAreas,
+    },
+    {
+      title: "Courses",
+      links: courses,
+    },
+  ];
+
   return (
     <footer className="bg-[#242124] text-white">
       {/* Main footer */}
@@ -205,7 +202,6 @@ export default function Footer() {
             flex-col items-center
             gap-4 px-5 py-5
             text-center text-xs
-
             lg:flex-row
             lg:justify-between
             lg:px-8 lg:py-4
