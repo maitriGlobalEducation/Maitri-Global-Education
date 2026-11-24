@@ -129,6 +129,91 @@ body {
   color: var(--foreground);
 }
 
+.Toastify__toast,
+.Toastify__toast-body {
+  font-family: var(--font-geist-sans) !important;
+}
+
+/* Featured scholarship phone input */
+.featured-phone {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0;
+  gap: 0;
+}
+
+.featured-phone .react-international-phone-country-selector {
+  flex-shrink: 0;
+}
+
+.featured-phone .react-international-phone-country-selector-button {
+  height: 48px !important;
+  padding: 0 10px !important;
+  background-color: rgb(255 255 255 / 5%) !important;
+  border: 1px solid rgb(255 255 255 / 55%) !important;
+  border-right: 0 !important;
+  border-radius: 2px 0 0 2px !important;
+  color: white !important;
+}
+
+.featured-phone .react-international-phone-country-selector-button:hover {
+  background-color: rgb(255 255 255 / 10%) !important;
+}
+
+.featured-phone .react-international-phone-country-selector-button__dropdown-arrow {
+  border-top-color: rgb(255 255 255 / 70%) !important;
+}
+
+.featured-phone .react-international-phone-input-container {
+  display: flex !important;
+  flex: 1 !important;
+  min-width: 0;
+  width: 100% !important;
+}
+
+.featured-phone .react-international-phone-input {
+  flex: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  padding: 0 12px !important;
+  background-color: rgb(255 255 255 / 5%) !important;
+  border: 1px solid rgb(255 255 255 / 55%) !important;
+  border-radius: 0 2px 2px 0 !important;
+  color: white !important;
+  font-size: 14px !important;
+  outline: none !important;
+}
+
+.featured-phone .react-international-phone-input::placeholder {
+  color: rgb(255 255 255 / 55%) !important;
+}
+
+.featured-phone .react-international-phone-input:focus {
+  border-color: #d4a94d !important;
+  box-shadow: 0 0 0 1px rgb(212 169 77 / 60%) !important;
+}
+
+/* Country dropdown */
+.featured-phone .react-international-phone-country-selector-dropdown {
+  background-color: #24272b !important;
+  border: 1px solid rgb(255 255 255 / 20%) !important;
+  color: white !important;
+  z-index: 50;
+}
+
+.featured-phone .react-international-phone-country-selector-dropdown__list-item {
+  color: white !important;
+}
+
+.featured-phone .react-international-phone-country-selector-dropdown__list-item:hover {
+  background-color: rgb(255 255 255 / 10%) !important;
+}
+
+.featured-phone .react-international-phone-country-selector-dropdown__list-item--selected {
+  background-color: rgb(212 169 77 / 20%) !important;
+}
+
 /* Contact form international phone input */
 .react-international-phone-country-selector-dropdown {
   border-radius: 12px !important;

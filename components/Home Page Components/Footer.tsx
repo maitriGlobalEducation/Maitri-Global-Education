@@ -108,14 +108,14 @@ export default async function Footer() {
               <div className="mt-2 space-y-1">
                 <a
                   href="tel:+393318476757"
-                  className="block transition-colors hover:text-[#ff5a24]"
+                  className="block transition-colors hover:text-[#d8a03f]"
                 >
                   +393318476757
                 </a>
 
                 <a
                   href="tel:+393249887245"
-                  className="block transition-colors hover:text-[#ff5a24]"
+                  className="block transition-colors hover:text-[#d8a03f]"
                 >
                   +393249887245
                 </a>
@@ -218,6 +218,7 @@ export default async function Footer() {
           <div className="flex flex-wrap justify-center gap-x-3 gap-y-2">
             <Link
               href="/privacy-policy"
+              target="_blank"
               className="transition-opacity hover:opacity-75"
             >
               Privacy Policy
@@ -227,6 +228,7 @@ export default async function Footer() {
 
             <Link
               href="/dmca-policy"
+              target="_blank"
               className="transition-opacity hover:opacity-75"
             >
               DMCA Policy
@@ -236,6 +238,7 @@ export default async function Footer() {
 
             <Link
               href="/terms-and-conditions"
+              target="_blank"
               className="transition-opacity hover:opacity-75"
             >
               Terms & Conditions

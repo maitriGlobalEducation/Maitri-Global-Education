@@ -31,12 +31,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
 
         <ToastContainer
-          position="bottom-center"
-          autoClose={5000}
+          position="top-center"
+          autoClose={3000}
           newestOnTop
           closeOnClick
           pauseOnHover
           theme="dark"
+          closeButton={false}
+          style={{ width: "fit-content", minWidth: "auto" }}
+          toastStyle={{ width: "fit-content" }}
         />
       </body>
     </html>

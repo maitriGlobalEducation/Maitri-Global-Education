@@ -614,7 +614,8 @@ export default function PrivacyPolicyPage() {
                 individual rights and your Personal Information, you may do so
                 via the{" "}
                 <a
-                  href="https://maitriglobaleducation.com/contact"
+                  href="/contact"
+                  target="_blank"
                   className="font-medium text-[#A77B22] underline underline-offset-4 hover:text-[#8A6420]"
                 >
                   contact form

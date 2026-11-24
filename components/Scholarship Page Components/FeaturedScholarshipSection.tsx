@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PhoneInput, type CountryIso2 } from "react-international-phone";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Scholarship } from "@/types/scholarship";
+import { toast } from "react-toastify";
 
 interface FeaturedScholarshipSectionProps {
   scholarship: Scholarship;
@@ -27,6 +29,17 @@ const countryOptions = [
 export default function FeaturedScholarshipSection({
   scholarship,
 }: FeaturedScholarshipSectionProps) {
+  const [defaultPhoneCountry, setDefaultPhoneCountry] =
+    useState<CountryIso2>("in");
+
+  useEffect(() => {
+    const region = new Intl.Locale(navigator.language).region?.toLowerCase();
+
+    if (region && /^[a-z]{2}$/.test(region)) {
+      setDefaultPhoneCountry(region as CountryIso2);
+    }
+  }, []);
+
   const [formValues, setFormValues] = useState<
     Record<string, string | boolean>
   >({});
@@ -85,6 +98,9 @@ export default function FeaturedScholarshipSection({
   };
 
   const fields = scholarship.applicationForm?.fields ?? [];
+  const countryField = fields.find(
+    (field) => field.key.toLowerCase() === "country",
+  );
   const image =
     scholarship.wallpaper?.url ??
     scholarship.cardImage?.url ??
@@ -100,34 +116,26 @@ export default function FeaturedScholarshipSection({
     setError("");
 
     try {
-      const response = await fetch(
-        "/api/scholarship/scholarship-applications",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            scholarshipId: scholarship._id,
-            fields: formValues,
-          }),
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
-
-      const contentType = response.headers.get("content-type");
-
-      if (!contentType?.includes("application/json")) {
-        throw new Error(
-          `Unexpected server response (${response.status}). Please try again.`,
-        );
-      }
+        body: JSON.stringify({
+          type: "scholarship",
+          sourceId: scholarship._id,
+          sourceTitle: scholarship.title,
+          applicationData: formValues,
+        }),
+      });
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Unable to submit your application.");
+        toast.error(result.message ?? "Unable to submit your application.");
       }
 
+      toast.success(result.message ?? "Application Submitted Successful");
       setSubmitted(true);
       setFormValues({});
     } catch (error) {
@@ -249,6 +257,57 @@ export default function FeaturedScholarshipSection({
                   );
                 }
 
+                // Hide the separate country field when a phone field exists.
+                if (
+                  field.key.toLowerCase() === "country" &&
+                  fields.some((item) => item.type === "phone")
+                ) {
+                  return null;
+                }
+
+                {
+                  /* International phone input */
+                }
+                if (field.type === "phone") {
+                  return (
+                    <div key={field.key} className="w-full min-w-0">
+                      <label
+                        htmlFor={field.key}
+                        className="mb-2 block text-xs font-medium text-white/80"
+                      >
+                        {field.label}
+                        {field.required && " *"}
+                      </label>
+
+                      <PhoneInput
+                        defaultCountry={defaultPhoneCountry}
+                        value={String(formValues[field.key] ?? "")}
+                        onChange={(phone, meta) => {
+                          setFormValues((current) => ({
+                            ...current,
+                            [field.key]: phone,
+                            country: meta.country.name,
+                            ...(countryField
+                              ? { [countryField.key]: meta.country.name }
+                              : {}),
+                          }));
+
+                          setSubmitted(false);
+                          setError("");
+                        }}
+                        inputProps={{
+                          id: field.key,
+                          name: field.key,
+                          required: field.required,
+                          autoComplete: "tel",
+                          placeholder: "Enter your phone number",
+                        }}
+                        className="featured-phone w-full"
+                      />
+                    </div>
+                  );
+                }
+
                 if (field.type === "select") {
                   return (
                     <div key={field.key}>
@@ -299,7 +358,7 @@ export default function FeaturedScholarshipSection({
                     <input
                       id={field.key}
                       name={field.key}
-                      type={field.type === "phone" ? "tel" : field.type}
+                      type={field.type}
                       required={field.required}
                       value={String(formValues[field.key] ?? "")}
                       onChange={(event) =>

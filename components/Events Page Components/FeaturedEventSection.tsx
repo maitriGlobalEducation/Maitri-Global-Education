@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { PhoneInput, type CountryIso2 } from "react-international-phone";
 
 import type { Event, EventRegistrationField } from "@/types/event";
+import { toast } from "react-toastify";
 
 interface FeaturedEventSectionProps {
   event: Event;
@@ -12,6 +14,21 @@ interface FeaturedEventSectionProps {
 export default function FeaturedEventSection({
   event,
 }: FeaturedEventSectionProps) {
+  const [defaultPhoneCountry, setDefaultPhoneCountry] =
+    useState<CountryIso2>("in");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const region = new Intl.Locale(navigator.language).region?.toLowerCase();
+
+    if (region && /^[a-z]{2}$/.test(region)) {
+      setDefaultPhoneCountry(region as CountryIso2);
+    }
+  }, []);
+
   const [formValues, setFormValues] = useState<
     Record<string, string | boolean>
   >({});
@@ -66,6 +83,9 @@ export default function FeaturedEventSection({
   };
 
   const fields: EventRegistrationField[] = event.registrationForm?.fields ?? [];
+  const countryField = fields.find(
+    (field) => field.key.toLowerCase() === "country",
+  );
 
   const image = event.cardImage?.url ?? event.cardImage?.url;
 
@@ -80,10 +100,43 @@ export default function FeaturedEventSection({
       )
     : "";
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Connect this to your event registration API when ready.
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "event",
+          sourceId: event._id,
+          sourceTitle: event.title,
+          applicationData: formValues,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        toast.error(result.message ?? "Unable to submit your registration.");
+      }
+      toast.success(result.message ?? "Application Submitted Successful");
+      setSubmitted(true);
+      setFormValues({});
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -167,6 +220,13 @@ export default function FeaturedEventSection({
                 const commonClassName =
                   "w-full rounded-sm border border-white/55 bg-white/5 px-3 py-3 text-sm text-white outline-none transition placeholder:text-white/55 focus:border-[#d4a94d] focus:ring-1 focus:ring-[#d4a94d]/60";
 
+                if (
+                  field.key.toLowerCase() === "country" &&
+                  fields.some((item) => item.type === "phone")
+                ) {
+                  return null;
+                }
+
                 if (field.type === "checkbox") {
                   return (
                     <label
@@ -230,6 +290,46 @@ export default function FeaturedEventSection({
                   );
                 }
 
+                if (field.type === "phone") {
+                  return (
+                    <div key={field.key} className="w-full min-w-0">
+                      <label
+                        htmlFor={field.key}
+                        className="mb-2 block text-xs font-medium text-white/80"
+                      >
+                        {field.label}
+                        {field.required && " *"}
+                      </label>
+
+                      <PhoneInput
+                        defaultCountry={defaultPhoneCountry}
+                        value={String(formValues[field.key] ?? "")}
+                        onChange={(phone, meta) => {
+                          setFormValues((current) => ({
+                            ...current,
+                            [field.key]: phone,
+                            country: meta.country.name,
+                            ...(countryField
+                              ? { [countryField.key]: meta.country.name }
+                              : {}),
+                          }));
+
+                          setSubmitted(false);
+                          setError("");
+                        }}
+                        inputProps={{
+                          id: field.key,
+                          name: field.key,
+                          required: field.required,
+                          autoComplete: "tel",
+                          placeholder: "Enter your phone number",
+                        }}
+                        className="featured-phone w-full"
+                      />
+                    </div>
+                  );
+                }
+
                 return (
                   <div key={field.key}>
                     <label
@@ -243,7 +343,7 @@ export default function FeaturedEventSection({
                     <input
                       id={field.key}
                       name={field.key}
-                      type={field.type === "phone" ? "tel" : field.type}
+                      type={field.type}
                       required={field.required}
                       value={String(formValues[field.key] ?? "")}
                       onChange={(e) =>
@@ -261,9 +361,10 @@ export default function FeaturedEventSection({
 
               <button
                 type="submit"
-                className="mt-4 w-full cursor-pointer rounded-full bg-linear-to-r from-[#8A6420] via-[#FFF0A3] to-[#A77B22] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-[#344563] transition hover:brightness-105"
+                disabled={isSubmitting}
+                className="mt-4 w-full cursor-pointer rounded-full bg-linear-to-r from-[#8A6420] via-[#FFF0A3] to-[#A77B22] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.14em] text-[#344563] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Register for event
+                {isSubmitting ? "Submitting..." : "Register for event"}
               </button>
 
               <p className="text-xs leading-5 text-white/55">

@@ -7,6 +7,7 @@ import ExploreCourse from "@/models/ExploreCourse";
 
 import "@/models/ExploreCourseCategory";
 import "@/models/ExploreCampus";
+import CourseApplicationForm from "@/components/Explore Page Components/CourseApplicationForm";
 
 type Props = {
   params: Promise<{
@@ -198,24 +199,40 @@ export default async function ExploreCoursePage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white">
       {/* Hero */}
-      <section className="bg-zinc-950 px-5 py-32 text-white sm:px-8">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#D4AF37]">
-            {area.name} · {institute.name}
+      <section className="relative overflow-hidden bg-[#242124] px-5 py-32 text-white sm:px-8 sm:py-28 lg:py-40">
+        <div className="absolute -right-32 -top-32 size-96 rounded-full bg-[#D4AF37]/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37] sm:text-sm">
+            {area.name} <span className="mx-2 text-white/30">/</span>
+            {institute.name}
           </p>
 
-          <h1 className="text-3xl font-semibold sm:text-5xl">{course.name}</h1>
+          <h1 className="max-w-4xl text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            {course.name}
+          </h1>
 
-          {category && <p className="mt-4 text-white/70">{category.name}</p>}
+          {category && (
+            <p className="mt-5 text-sm text-white/65 sm:text-base">
+              {category.name}
+            </p>
+          )}
+
+          <a
+            href="#apply"
+            className="mt-8 inline-flex items-center justify-center rounded-xl bg-[#D4AF37] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#BD982D]"
+          >
+            Apply for this course
+          </a>
         </div>
       </section>
 
-      {/* Course information */}
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-14">
-          {/* Left: Course information */}
-          <aside className="h-fit rounded-xl border border-zinc-200 p-6">
-            <h2 className="mb-2 text-lg font-semibold text-zinc-900">
+      {/* Course information and description */}
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+        <div className="grid gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
+          {/* Course information */}
+          <aside className="h-fit rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-7">
+            <h2 className="mb-3 text-lg font-semibold text-zinc-900">
               Course Information
             </h2>
 
@@ -226,7 +243,7 @@ export default async function ExploreCoursePage({ params }: Props) {
 
             <DetailItem label="Area" value={area.name} />
 
-            <DetailItem label="University" value={institute.name} />
+            <DetailItem label="Institute" value={institute.name} />
 
             <DetailItem
               label="Duration"
@@ -240,15 +257,13 @@ export default async function ExploreCoursePage({ params }: Props) {
               />
             )}
 
-            <DetailItem label="Course Slug" value={deslugify(course.slug)} />
-
             {campusOfferings.length > 0 && (
               <div className="border-b border-zinc-100 py-4 last:border-0">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                   Campuses
                 </p>
 
-                <div className="space-y-4">
+                <div className="space-y-5">
                   {campusOfferings.map((offering: CampusOfferingType) => {
                     const campus = offering.campus?.campusId as {
                       name: string;
@@ -285,15 +300,19 @@ export default async function ExploreCoursePage({ params }: Props) {
             )}
           </aside>
 
-          {/* Right: Description */}
-          <div>
-            <h2 className="mb-6 text-2xl font-semibold text-zinc-900">
+          {/* Course description */}
+          <div className="min-w-0">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#B38A25]">
+              Discover the programme
+            </p>
+
+            <h2 className="mb-7 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
               About the Course
             </h2>
 
             <div className="prose max-w-none">
               {typeof description === "string" ? (
-                <p className="whitespace-pre-line text-zinc-600">
+                <p className="whitespace-pre-line leading-7 text-zinc-600">
                   {description}
                 </p>
               ) : description?.content ? (
@@ -307,6 +326,13 @@ export default async function ExploreCoursePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* Application form */}
+      <CourseApplicationForm
+        category={category?.name ?? deslugify(course.courseCategory?.slug)}
+        courseName={course.name}
+        instituteName={institute.name}
+      />
     </main>
   );
 }
