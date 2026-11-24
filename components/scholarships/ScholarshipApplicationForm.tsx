@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { PhoneInput, type CountryIso2 } from "react-international-phone";
 import type { ScholarshipFormField } from "@/types/scholarship";
 
 interface ScholarshipApplicationFormProps {
@@ -32,6 +33,16 @@ export default function ScholarshipApplicationForm({
   scholarshipId,
   scholarshipTitle,
 }: ScholarshipApplicationFormProps) {
+  const [defaultPhoneCountry, setDefaultPhoneCountry] =
+    useState<CountryIso2>("in");
+
+  useEffect(() => {
+    const region = new Intl.Locale(navigator.language).region?.toLowerCase();
+
+    if (region && /^[a-z]{2}$/.test(region)) {
+      setDefaultPhoneCountry(region as CountryIso2);
+    }
+  }, []);
   const [values, setValues] = useState<FormValues>({});
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,19 +68,18 @@ export default function ScholarshipApplicationForm({
     setError("");
 
     try {
-      const response = await fetch(
-        "/api/scholarship/scholarship-applications",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            scholarshipId,
-            fields: values,
-          }),
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          type: "scholarship",
+          sourceId: scholarshipId,
+          sourceTitle: scholarshipTitle,
+          applicationData: values,
+        }),
+      });
 
       const result = await response.json();
 
@@ -129,92 +139,136 @@ export default function ScholarshipApplicationForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        {fields.map((field) => (
-          <div key={field.key}>
-            {field.type === "checkbox" ? (
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  name={field.key}
-                  required={field.required}
-                  checked={Boolean(values[field.key])}
-                  onChange={(event) =>
-                    updateValue(field.key, event.target.checked)
-                  }
-                  className="mt-1 size-4 cursor-pointer rounded border-zinc-300 accent-amber-700"
-                />
+        {fields.map((field) => {
+          const countryField = fields.find(
+            (item) => item.key.toLowerCase() === "country",
+          );
 
-                <span className="text-sm leading-6 text-zinc-700">
-                  {field.label}
-                  {field.required && (
-                    <span className="ml-1 text-red-500">*</span>
-                  )}
-                </span>
-              </label>
-            ) : (
-              <>
-                <label
-                  htmlFor={`scholarship-${field.key}`}
-                  className="block text-sm font-medium text-zinc-700"
-                >
-                  {field.label}
-                  {field.required && (
-                    <span className="ml-1 text-red-500">*</span>
-                  )}
-                </label>
+          // The phone selector will handle the country field.
+          if (
+            field.key.toLowerCase() === "country" &&
+            fields.some((item) => item.type === "phone")
+          ) {
+            return null;
+          }
 
-                {field.type === "select" ? (
-                  <select
-                    id={`scholarship-${field.key}`}
-                    name={field.key}
-                    required={field.required}
-                    value={String(values[field.key] ?? "")}
-                    onChange={(event) =>
-                      updateValue(field.key, event.target.value)
-                    }
-                    className={inputClassName}
-                  >
-                    <option value="">Select {field.label}</option>
-
-                    {(field.key.toLowerCase() === "country"
-                      ? countryOptions
-                      : (field.options ?? [])
-                    ).map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
+          return (
+            <div key={field.key}>
+              {field.type === "checkbox" ? (
+                <label className="flex cursor-pointer items-start gap-3">
                   <input
-                    id={`scholarship-${field.key}`}
+                    type="checkbox"
                     name={field.key}
-                    type={
-                      field.type === "phone"
-                        ? "tel"
-                        : field.type === "date"
-                          ? "date"
-                          : field.type
-                    }
                     required={field.required}
-                    value={String(values[field.key] ?? "")}
+                    checked={Boolean(values[field.key])}
                     onChange={(event) =>
-                      updateValue(field.key, event.target.value)
+                      updateValue(field.key, event.target.checked)
                     }
-                    placeholder={
-                      field.type === "phone"
-                        ? "Enter your phone number"
-                        : field.type === "email"
+                    className="mt-1 size-4 cursor-pointer rounded border-zinc-300 accent-amber-700"
+                  />
+
+                  <span className="text-sm leading-6 text-zinc-700">
+                    {field.label}
+                    {field.required && (
+                      <span className="ml-1 text-red-500">*</span>
+                    )}
+                  </span>
+                </label>
+              ) : (
+                <>
+                  <label
+                    htmlFor={`scholarship-${field.key}`}
+                    className="block text-sm font-medium text-zinc-700"
+                  >
+                    {field.label}
+                    {field.required && (
+                      <span className="ml-1 text-red-500">*</span>
+                    )}
+                  </label>
+
+                  {field.type === "phone" ? (
+                    <div className="mt-1.5 flex h-13.5 w-full items-center rounded-xl border border-zinc-200 bg-white px-2 transition-all duration-200 hover:border-zinc-300 focus-within:border-amber-600 focus-within:ring-4 focus-within:ring-amber-600/10">
+                      <PhoneInput
+                        key={defaultPhoneCountry}
+                        defaultCountry={defaultPhoneCountry}
+                        preferredCountries={["in", "gb", "us"]}
+                        value={String(values[field.key] ?? "")}
+                        onChange={(phone, meta) => {
+                          setValues((previous) => ({
+                            ...previous,
+                            [field.key]: phone,
+                            ...(countryField
+                              ? { [countryField.key]: meta.country.name }
+                              : {}),
+                          }));
+
+                          setSubmitted(false);
+                          setError("");
+                        }}
+                        inputProps={{
+                          id: `scholarship-${field.key}`,
+                          name: field.key,
+                          required: field.required,
+                          autoComplete: "tel",
+                          placeholder: "Enter your phone number",
+                          "aria-label": field.label,
+                        }}
+                        className="w-full! border-0! bg-transparent!"
+                        inputClassName="!h-[50px] !w-full !border-0 !bg-transparent !px-2 !text-sm !text-zinc-900 !shadow-none !outline-none !ring-0 placeholder:!text-zinc-400 focus:!shadow-none focus:!outline-none"
+                        countrySelectorStyleProps={{
+                          buttonClassName:
+                            "!h-[42px] !rounded-lg !border-0 !bg-zinc-50 !px-3 !transition-colors hover:!bg-orange-50",
+                        }}
+                        style={{
+                          width: "100%",
+                          height: "50px",
+                          border: "none",
+                          background: "transparent",
+                        }}
+                      />
+                    </div>
+                  ) : field.type === "select" ? (
+                    <select
+                      id={`scholarship-${field.key}`}
+                      name={field.key}
+                      required={field.required}
+                      value={String(values[field.key] ?? "")}
+                      onChange={(event) =>
+                        updateValue(field.key, event.target.value)
+                      }
+                      className={inputClassName}
+                    >
+                      <option value="">Select {field.label}</option>
+
+                      {(field.options ?? []).map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id={`scholarship-${field.key}`}
+                      name={field.key}
+                      type={field.type === "date" ? "date" : field.type}
+                      required={field.required}
+                      value={String(values[field.key] ?? "")}
+                      onChange={(event) =>
+                        updateValue(field.key, event.target.value)
+                      }
+                      placeholder={
+                        field.type === "email"
                           ? "Enter your email address"
                           : `Enter ${field.label.toLowerCase()}`
-                    }
-                    className={inputClassName}
-                  />
-                )}
-              </>
-            )}
-          </div>
-        ))}
+                      }
+                      className={inputClassName}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
 
         {error && (
           <p

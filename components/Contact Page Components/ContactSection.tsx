@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
+import { PhoneInput, type CountryIso2 } from "react-international-phone";
 
 interface ContactSectionData {
   firstName: string;
@@ -28,8 +29,6 @@ const initialFormData: ContactSectionData = {
   profilingConsent: false,
 };
 
-const countries = ["India", "United Kingdom", "United States"];
-
 const inputClassName =
   "w-full rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-sm text-zinc-900 outline-none transition-all duration-200 placeholder:text-zinc-400 hover:border-zinc-300 focus:border-[#f4511e] focus:ring-4 focus:ring-[#f4511e]/10 sm:text-base";
 
@@ -41,6 +40,17 @@ export default function ContactSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [submitError, setSubmitError] = useState("");
+
+  const [defaultPhoneCountry, setDefaultPhoneCountry] =
+    useState<CountryIso2>("in");
+
+  useEffect(() => {
+    const region = new Intl.Locale(navigator.language).region?.toLowerCase();
+
+    if (region && /^[a-z]{2}$/.test(region)) {
+      setDefaultPhoneCountry(region as CountryIso2);
+    }
+  }, []);
 
   const updateField = <K extends keyof ContactSectionData>(
     field: K,
@@ -55,7 +65,7 @@ export default function ContactSection() {
     setSubmitError("");
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!formData.termsAccepted || isSubmitting) {
@@ -67,12 +77,15 @@ export default function ContactSection() {
     setSubmitError("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("/api/leads", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          type: "contact",
+        }),
       });
 
       const result = await response.json();
@@ -253,48 +266,58 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              {/* Country and phone */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="country" className={labelClassName}>
-                    Country <span className="text-[#f4511e]">*</span>
-                  </label>
-                  <select
-                    id="country"
-                    name="country"
-                    autoComplete="country-name"
-                    required
-                    value={formData.country}
-                    onChange={(e) => updateField("country", e.target.value)}
-                    className={`${inputClassName} cursor-pointer`}
-                  >
-                    <option value="" disabled>
-                      Select your country
-                    </option>
-                    {countries.map((country) => (
-                      <option key={country} value={country}>
-                        {country}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Mobile number */}
+              <div className="w-full">
+                <label htmlFor="mobile" className={labelClassName}>
+                  Mobile number <span className="text-[#f4511e]">*</span>
+                </label>
 
-                <div>
-                  <label htmlFor="mobile" className={labelClassName}>
-                    Mobile number <span className="text-[#f4511e]">*</span>
-                  </label>
-                  <input
-                    id="mobile"
-                    type="tel"
-                    name="mobile"
-                    placeholder="Your phone number"
-                    autoComplete="tel"
-                    required
+                <div className="group relative flex h-13.5 w-full items-center rounded-xl border border-zinc-200 bg-white px-2 transition-all duration-200 hover:border-zinc-300 focus-within:border-[#f4511e] focus-within:ring-4 focus-within:ring-[#f4511e]/10">
+                  <PhoneInput
+                    key={defaultPhoneCountry}
+                    defaultCountry={defaultPhoneCountry}
+                    preferredCountries={["in", "gb", "us"]}
                     value={formData.mobile}
-                    onChange={(e) => updateField("mobile", e.target.value)}
-                    className={inputClassName}
+                    onChange={(phone, meta) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        mobile: phone,
+                        country: meta.country.name,
+                      }));
+
+                      setSubmitMessage("");
+                      setSubmitError("");
+                    }}
+                    inputProps={{
+                      id: "mobile",
+                      name: "mobile",
+                      required: true,
+                      autoComplete: "tel",
+                      placeholder: "Enter your phone number",
+                      "aria-label": "Mobile number",
+                    }}
+                    className="w-full! border-0! bg-transparent!"
+                    inputClassName="!h-[50px] !w-full !border-0 !bg-transparent !px-2 !text-sm !text-zinc-900 !shadow-none !outline-none !ring-0 placeholder:!text-zinc-400 focus:!shadow-none focus:!outline-none sm:!text-base"
+                    countrySelectorStyleProps={{
+                      buttonClassName:
+                        "!h-[42px] !rounded-lg !border-0 !bg-zinc-50 !px-3 !transition-colors hover:!bg-orange-50",
+                      dropdownStyleProps: {
+                        className:
+                          "!rounded-xl !border !border-zinc-200 !shadow-xl",
+                      },
+                    }}
+                    style={{
+                      width: "100%",
+                      height: "50px",
+                      border: "none",
+                      background: "transparent",
+                    }}
                   />
                 </div>
+
+                <p className="mt-2 text-xs text-zinc-400">
+                  Select your country code and enter your phone number.
+                </p>
               </div>
 
               {/* Email */}

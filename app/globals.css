@@ -4,6 +4,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@import "react-international-phone/style.css";
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -125,6 +127,50 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Contact form international phone input */
+.react-international-phone-country-selector-dropdown {
+  border-radius: 12px !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow: 0 12px 30px rgba(24, 24, 27, 0.12) !important;
+  padding: 6px !important;
+}
+
+.react-international-phone-country-selector-dropdown__list-item {
+  border-radius: 8px !important;
+  padding: 9px 10px !important;
+  font-size: 14px !important;
+}
+
+.react-international-phone-country-selector-dropdown__list-item:hover {
+  background: #fff7ed !important;
+}
+
+.react-international-phone-country-selector-dropdown__list-item--selected {
+  background: #fff7ed !important;
+}
+
+/* Align country selector with phone input */
+.react-international-phone-country-selector {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
+}
+
+.react-international-phone-country-selector-button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 40px !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+.react-international-phone-input-container {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
 }
 
 @keyframes location-marquee {
