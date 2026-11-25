@@ -3,7 +3,8 @@ import "server-only";
 import { connectDB } from "@/lib/mongodb";
 import Blog from "@/src/models/Blog";
 import { logTiming } from "@/lib/timing";
-import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { CACHE_TAGS, BLOG_CACHE_SECONDS } from "@/lib/cache-tags";
 
 export interface PublicBlog {
   _id: string;
@@ -36,10 +37,7 @@ export interface PublicBlogCard {
   category: string;
   cardImage: {
     url: string;
-    publicId: string;
   } | null;
-  metaDescription: string;
-  featured: boolean;
   publishedAt: string | null;
 }
 
@@ -55,42 +53,47 @@ export interface RecentPublishedBlog {
   publishedAt: string | null;
 }
 
-export async function getRecentPublishedBlogs(
-  currentSlug: string,
-  limit = 5,
-): Promise<RecentPublishedBlog[]> {
-  const connectionStart = Date.now();
-  await connectDB();
-  logTiming("Recent blogs DB connection", connectionStart);
+const getRecentPublishedBlogsCached = unstable_cache(
+  async (
+    currentSlug: string,
+    limit: number,
+  ): Promise<RecentPublishedBlog[]> => {
+    await connectDB();
 
-  const queryStart = Date.now();
+    const blogs = await Blog.find({
+      status: "published",
+      slug: { $ne: currentSlug },
+    })
+      .select("title slug category cardImage publishedAt")
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(limit)
+      .lean();
 
-  const blogs = await Blog.find({
-    status: "published",
-    slug: { $ne: currentSlug.toLowerCase() },
-  })
-    .select("title slug category cardImage publishedAt")
-    .sort({ publishedAt: -1, createdAt: -1 })
-    .limit(limit)
-    .lean();
+    return blogs.map((blog) => ({
+      _id: String(blog._id),
+      title: blog.title,
+      slug: blog.slug,
+      category: blog.category,
+      cardImage: blog.cardImage
+        ? {
+            url: blog.cardImage.url,
+            publicId: blog.cardImage.publicId,
+          }
+        : null,
+      publishedAt: blog.publishedAt
+        ? new Date(blog.publishedAt).toISOString()
+        : null,
+    }));
+  },
+  ["recent-published-blogs"],
+  {
+    revalidate: BLOG_CACHE_SECONDS,
+    tags: [CACHE_TAGS.BLOGS],
+  },
+);
 
-  logTiming("Recent blogs MongoDB query", queryStart);
-
-  return blogs.map((blog) => ({
-    _id: String(blog._id),
-    title: blog.title,
-    slug: blog.slug,
-    category: blog.category,
-    cardImage: blog.cardImage
-      ? {
-          url: blog.cardImage.url,
-          publicId: blog.cardImage.publicId,
-        }
-      : null,
-    publishedAt: blog.publishedAt
-      ? new Date(blog.publishedAt).toISOString()
-      : null,
-  }));
+export async function getRecentPublishedBlogs(currentSlug: string, limit = 5) {
+  return getRecentPublishedBlogsCached(currentSlug.toLowerCase(), limit);
 }
 
 function extractText(node: unknown): string {
@@ -168,17 +171,14 @@ export async function getPublishedBlogs(): Promise<PublicBlog[]> {
   return result;
 }
 
-const BLOG_CARD_FIELDS =
-  "title slug category cardImage metaDescription featured publishedAt createdAt";
+const BLOG_CARD_FIELDS = "title slug category cardImage.url publishedAt";
 
 function toPublicBlogCard(blog: {
   _id: unknown;
   title: string;
   slug: string;
   category: string;
-  cardImage?: { url: string; publicId: string } | null;
-  metaDescription?: string;
-  featured?: boolean;
+  cardImage?: { url: string } | null;
   publishedAt?: Date | string | null;
 }): PublicBlogCard {
   return {
@@ -186,51 +186,106 @@ function toPublicBlogCard(blog: {
     title: blog.title,
     slug: blog.slug,
     category: blog.category,
-    cardImage: blog.cardImage
-      ? {
-          url: blog.cardImage.url,
-          publicId: blog.cardImage.publicId,
-        }
-      : null,
-    metaDescription: blog.metaDescription ?? "",
-    featured: blog.featured ?? false,
+    cardImage: blog.cardImage?.url ? { url: blog.cardImage.url } : null,
     publishedAt: blog.publishedAt
       ? new Date(blog.publishedAt).toISOString()
       : null,
   };
 }
 
-export async function getFeaturedBlogCard(): Promise<PublicBlogCard | null> {
-  await connectDB();
+const getFeaturedBlogCardCached = unstable_cache(
+  async (): Promise<PublicBlogCard | null> => {
+    await connectDB();
 
-  const blog = await Blog.findOne({
-    status: "published",
-    featured: true,
-  })
-    .select(BLOG_CARD_FIELDS)
-    .sort({ publishedAt: -1, createdAt: -1 })
-    .lean();
+    const blog = await Blog.findOne({
+      status: "published",
+      featured: true,
+    })
+      .select(BLOG_CARD_FIELDS)
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .lean();
 
-  return blog ? toPublicBlogCard(blog) : null;
+    return blog ? toPublicBlogCard(blog) : null;
+  },
+  ["featured-blog-card"],
+  {
+    revalidate: BLOG_CACHE_SECONDS,
+    tags: [CACHE_TAGS.BLOGS],
+  },
+);
+
+export async function getFeaturedBlogCard() {
+  return getFeaturedBlogCardCached();
 }
+
+const getPublishedBlogCardsCached = unstable_cache(
+  async (limit: number, excludeSlugs: string[]): Promise<PublicBlogCard[]> => {
+    await connectDB();
+
+    const blogs = await Blog.find({
+      status: "published",
+      ...(excludeSlugs.length > 0 ? { slug: { $nin: excludeSlugs } } : {}),
+    })
+      .select(BLOG_CARD_FIELDS)
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(limit)
+      .lean();
+
+    return blogs.map(toPublicBlogCard);
+  },
+  ["published-blog-cards"],
+  {
+    revalidate: BLOG_CACHE_SECONDS,
+    tags: [CACHE_TAGS.BLOGS],
+  },
+);
 
 export async function getPublishedBlogCards(
   limit: number,
   excludeSlugs: string[] = [],
-): Promise<PublicBlogCard[]> {
-  await connectDB();
-
-  const blogs = await Blog.find({
-    status: "published",
-    ...(excludeSlugs.length > 0 ? { slug: { $nin: excludeSlugs } } : {}),
-  })
-    .select(BLOG_CARD_FIELDS)
-    .sort({ publishedAt: -1, createdAt: -1 })
-    .limit(limit)
-    .lean();
-
-  return blogs.map((blog) => toPublicBlogCard(blog));
+) {
+  return getPublishedBlogCardsCached(limit, [...excludeSlugs].sort());
 }
+
+const getPaginatedBlogCardsCached = unstable_cache(
+  async ({
+    page,
+    pageSize,
+    excludeSlugs,
+  }: {
+    page: number;
+    pageSize: number;
+    excludeSlugs: string[];
+  }): Promise<{ blogs: PublicBlogCard[]; total: number }> => {
+    await connectDB();
+
+    const filter = {
+      status: "published",
+      ...(excludeSlugs.length > 0 ? { slug: { $nin: excludeSlugs } } : {}),
+    };
+
+    const [blogs, total] = await Promise.all([
+      Blog.find(filter)
+        .select(BLOG_CARD_FIELDS)
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .skip((page - 1) * pageSize)
+        .limit(pageSize)
+        .lean(),
+
+      Blog.countDocuments(filter),
+    ]);
+
+    return {
+      blogs: blogs.map(toPublicBlogCard),
+      total,
+    };
+  },
+  ["paginated-blog-cards"],
+  {
+    revalidate: BLOG_CACHE_SECONDS,
+    tags: [CACHE_TAGS.BLOGS],
+  },
+);
 
 export async function getPaginatedBlogCards({
   page,
@@ -240,37 +295,12 @@ export async function getPaginatedBlogCards({
   page: number;
   pageSize: number;
   excludeSlugs?: string[];
-}): Promise<{ blogs: PublicBlogCard[]; total: number }> {
-  const connectionStart = Date.now();
-  await connectDB();
-  logTiming("Blog pagination DB connection", connectionStart);
-
-  const filter = {
-    status: "published",
-    ...(excludeSlugs.length ? { slug: { $nin: excludeSlugs } } : {}),
-  };
-
-  const queryStart = Date.now();
-
-  const [blogs, total] = await Promise.all([
-    Blog.find(filter)
-      .select(
-        "title slug category cardImage metaDescription featured publishedAt createdAt",
-      )
-      .sort({ publishedAt: -1, createdAt: -1 })
-      .skip((page - 1) * pageSize)
-      .limit(pageSize)
-      .lean(),
-
-    Blog.countDocuments(filter),
-  ]);
-
-  logTiming("Blog pagination query + count", queryStart);
-
-  return {
-    blogs: blogs.map(toPublicBlogCard),
-    total,
-  };
+}) {
+  return getPaginatedBlogCardsCached({
+    page,
+    pageSize,
+    excludeSlugs: [...excludeSlugs].sort(),
+  });
 }
 
 export async function getPublicBlogBySlugUncached(
@@ -325,4 +355,17 @@ export async function getPublicBlogBySlugUncached(
   };
 }
 
-export const getPublicBlogBySlug = cache(getPublicBlogBySlugUncached);
+const getPublicBlogBySlugCached = unstable_cache(
+  async (slug: string): Promise<PublicBlog | null> => {
+    return getPublicBlogBySlugUncached(slug);
+  },
+  ["public-blog-by-slug"],
+  {
+    revalidate: BLOG_CACHE_SECONDS,
+    tags: [CACHE_TAGS.BLOGS],
+  },
+);
+
+export async function getPublicBlogBySlug(slug: string) {
+  return getPublicBlogBySlugCached(slug.toLowerCase());
+}

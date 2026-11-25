@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { PublicBlogCard } from "@/services/blog.service";
 import BlogGridSkeleton from "./BlogGridSkeleton";
+import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary";
 
 interface PageData {
   blogs: PublicBlogCard[];
@@ -38,9 +39,11 @@ function StandardBlogCard({ blog }: { blog: PublicBlogCard }) {
     >
       {blog.cardImage?.url ? (
         <img
-          src={blog.cardImage.url}
+          src={getOptimizedCloudinaryUrl(blog.cardImage.url, 800)}
           alt={blog.title}
           loading="lazy"
+          fetchPriority="low"
+          decoding="async"
           className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
       ) : (

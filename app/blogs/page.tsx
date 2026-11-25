@@ -7,6 +7,7 @@ import {
 } from "@/services/blog.service";
 import PaginatedBlogGrid from "@/components/Blogs Page Components/PaginatedBlogGrid";
 import RevealFromSide from "@/components/Blogs Page Components/RevealFromSide";
+import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary";
 
 interface BlogsPageProps {
   searchParams: Promise<{ page?: string }>;
@@ -34,10 +35,11 @@ function BlogImage({
 }) {
   return blog.cardImage?.url ? (
     <img
-      src={blog.cardImage.url}
+      src={getOptimizedCloudinaryUrl(blog.cardImage.url, priority ? 1200 : 900)}
       alt={blog.title}
       loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : "auto"}
+      fetchPriority={priority ? "high" : "low"}
+      decoding="async"
       className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
     />
   ) : (
@@ -74,13 +76,13 @@ function OverlayBlogCard({
 
       <div className="absolute inset-0 z-0 bg-linear-to-t from-black via-black/45 to-black/5 transition-opacity duration-300 group-hover:from-black/95" />
 
-      {blog.featured && (
+      {/* {blog.featured && (
         <span className="absolute right-0 top-0 z-10 flex size-11 items-center justify-center rounded-bl-2xl bg-linear-to-r from-[#8A6420] via-[#FFF0A3] to-[#A77B22] text-black">
           <span aria-label="Featured article" title="Featured article">
             ★
           </span>
         </span>
-      )}
+      )} */}
 
       <div
         className={`relative z-10 mt-auto flex w-full flex-col ${
@@ -107,12 +109,6 @@ function OverlayBlogCard({
         >
           {blog.title}
         </h2>
-
-        {isFeatured && blog.metaDescription && (
-          <p className="mt-3 line-clamp-2 max-w-2xl text-sm leading-6 text-white/80 sm:text-base">
-            {blog.metaDescription}
-          </p>
-        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/80 sm:text-sm">
           <span>By Maitri Global Education</span>
@@ -146,7 +142,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     searchParams,
   ]);
 
-  console.log(`[TIMING] Featured blog query: ${Date.now() - pageStart}ms`);
+  // console.log(`[TIMING] Featured blog query: ${Date.now() - pageStart}ms`);
 
   const requestedPage = Number(query.page ?? "1");
   const page = Number.isInteger(requestedPage) ? Math.max(1, requestedPage) : 1;
@@ -158,9 +154,9 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     ? await getPublishedBlogCards(3, [featuredBlog.slug])
     : [];
 
-  console.log(
-    `[TIMING] Secondary blogs ready: ${Date.now() - secondaryStart}ms`,
-  );
+  // console.log(
+  //   `[TIMING] Secondary blogs ready: ${Date.now() - secondaryStart}ms`,
+  // );
 
   // Keep featured-section blogs out of the paginated results.
   const excludedSlugs = [
@@ -177,9 +173,9 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
       excludeSlugs: excludedSlugs,
     });
 
-  console.log(
-    `[TIMING] Pagination data ready: ${Date.now() - paginationStart}ms`,
-  );
+  // console.log(
+  //   `[TIMING] Pagination data ready: ${Date.now() - paginationStart}ms`,
+  // );
 
   const totalPages = Math.ceil(gridBlogsCount / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(totalPages, 1));
@@ -195,12 +191,12 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
     paginatedBlogs = result.blogs;
   }
 
-  console.log(`[TIMING] Total page data ready: ${Date.now() - pageStart}ms`);
+  // console.log(`[TIMING] Total page data ready: ${Date.now() - pageStart}ms`);
 
   const hasAnyBlogs =
     Boolean(featuredBlog) || secondaryBlogs.length > 0 || gridBlogsCount > 0;
 
-  console.log(`[TIMING] Blogs page data ready: ${Date.now() - pageStart}ms`);
+  // console.log(`[TIMING] Blogs page data ready: ${Date.now() - pageStart}ms`);
 
   return (
     <main

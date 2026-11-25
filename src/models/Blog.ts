@@ -42,6 +42,18 @@ const BlogSchema = new Schema(
   { timestamps: true },
 );
 
+// Public blog listing and recent blogs
+BlogSchema.index(
+  { status: 1, publishedAt: -1, createdAt: -1 },
+  { name: "published_blogs_listing" },
+);
+
+// Featured published blog
+BlogSchema.index(
+  { status: 1, featured: 1, publishedAt: -1, createdAt: -1 },
+  { name: "featured_published_blog" },
+);
+
 const Blog = mongoose.models.Blog || mongoose.model("Blog", BlogSchema);
 
 export default Blog;
