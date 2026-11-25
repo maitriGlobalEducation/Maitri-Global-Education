@@ -42,10 +42,11 @@ const PublicImage = Image.extend({
 export default function BlogContent({ content }: BlogContentProps) {
   const start = Date.now();
 
-  const html = generateHTML(content as never, [
+  const generatedHTML = generateHTML(content as never, [
     StarterKit.configure({
       link: false,
     }),
+
     Link.configure({
       openOnClick: false,
       HTMLAttributes: {
@@ -75,9 +76,17 @@ export default function BlogContent({ content }: BlogContentProps) {
     TableCell,
   ]);
 
+  // Keep wide tables contained within their own scrollable wrapper.
+  const html = generatedHTML
+    .replace(/<table\b/g, '<div class="blog-table-wrapper"><table')
+    .replace(/<\/table>/g, "</table></div>");
+
   logTiming("Tiptap generateHTML", start);
 
   return (
-    <div className="blog-content" dangerouslySetInnerHTML={{ __html: html }} />
+    <div
+      className="blog-content min-w-0 max-w-full"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }

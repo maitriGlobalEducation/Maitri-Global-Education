@@ -211,12 +211,12 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
           <h1
             style={{ fontFamily: "Epika" }}
-            className="text-4xl font-semibold leading-tight text-zinc-950 sm:text-5xl lg:text-6xl"
+            className="text-3xl font-semibold leading-tight text-zinc-950 sm:text-5xl lg:text-6xl"
           >
             Explore Blogs
           </h1>
 
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#344054] sm:text-base">
+          <p className="mt-4 max-w-2xl text-xs leading-7 text-[#344054] sm:text-base">
             Discover insights, guides, and updates to help you make informed
             decisions about your international education journey.
           </p>

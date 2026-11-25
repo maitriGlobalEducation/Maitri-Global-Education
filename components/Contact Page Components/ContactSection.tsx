@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { PhoneInput, type CountryIso2 } from "react-international-phone";
+import { toast } from "react-toastify";
 
 interface ContactSectionData {
   firstName: string;
@@ -91,12 +92,10 @@ export default function ContactSection() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message ?? "Failed to submit the contact form.");
+        toast.error(result.message ?? "Failed to submit the contact form.");
       }
 
-      setSubmitMessage(
-        "Thank you! Your message has been submitted successfully.",
-      );
+      toast.success("Thank you! Your message has been submitted successfully.");
 
       setFormData(initialFormData);
     } catch (error) {

@@ -213,14 +213,6 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                       <h2 className="text-[#D4AF37] text-xs font-bold uppercase tracking-wide">
                         Explore College
                       </h2>
-                      {/* <Link
-                        href="/explore/college"
-                        onClick={() => setExploreOpen(false)}
-                        className="inline-flex items-center gap-1 text-xs text-zinc-500 transition hover:text-[#f04b23]"
-                      >
-                        View all
-                        <ArrowUpRight size={13} />
-                      </Link> */}
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -334,14 +326,14 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
             : "pointer-events-none grid-rows-[0fr] opacity-0"
         }`}
       >
-        <div className="min-h-0 overflow-y-auto">
-          <div className="max-h-[calc(100dvh-5rem)] border-t border-white/10 bg-black px-5 pb-5 pt-2 shadow-2xl sm:px-8">
+        <div className="min-h-0 overflow-hidden">
+          <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto bg-black border-t border-white/10 px-5 pb-5 pt-2 shadow-2xl sm:px-8">
             {navLinks.slice(0, 1).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={closeMobileMenu}
-                className={`flex items-center justify-between border-b border-white/10 py-4 text-xs font-medium tracking-[0.12em] ${
+                className={`flex items-center justify-between border-b border-white/10 py-4 text-[10px] font-medium tracking-[0.12em] ${
                   isActiveLink(item.href)
                     ? "text-[#D4AF37]"
                     : "text-white/80 hover:text-white"
@@ -358,7 +350,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                 type="button"
                 aria-expanded={mobileExploreOpen}
                 onClick={() => setMobileExploreOpen((previous) => !previous)}
-                className="flex w-full cursor-pointer items-center justify-between py-4 text-xs font-semibold tracking-[0.12em] text-white/90"
+                className="flex w-full cursor-pointer items-center justify-between py-4 text-[10px] font-semibold tracking-[0.12em] text-white/90"
               >
                 <span>EXPLORE</span>
                 <ChevronDown
@@ -388,7 +380,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                           key={area._id}
                           href={`/explore/${area.slug}`}
                           onClick={closeMobileMenu}
-                          className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-white/75 transition hover:bg-white/5 hover:text-white"
+                          className="flex items-center gap-3 rounded-lg px-3 py-3 text-[10px] text-white/75 transition hover:bg-white/5 hover:text-white"
                         >
                           {area.image ? (
                             <Image
@@ -424,7 +416,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                           key={href}
                           href={href}
                           onClick={closeMobileMenu}
-                          className="flex items-center gap-3 rounded-lg px-3 py-3 text-xs text-white/75 transition hover:bg-white/5 hover:text-white"
+                          className="flex items-center gap-3 rounded-lg px-3 py-3 text-[10px] text-white/75 transition hover:bg-white/5 hover:text-white"
                         >
                           <Icon
                             size={18}
@@ -449,7 +441,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={closeMobileMenu}
-                className={`flex items-center justify-between border-b border-white/10 py-4 text-xs font-medium tracking-[0.12em] transition-colors ${
+                className={`flex items-center justify-between border-b border-white/10 py-4 text-[10px] font-medium tracking-[0.12em] transition-colors ${
                   isActiveLink(item.href)
                     ? "text-[#D4AF37]"
                     : "text-white/80 hover:text-white"
@@ -463,7 +455,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
             <Link
               href="/contact"
               onClick={closeMobileMenu}
-              className="mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#8A6420] via-[#FFF0A3] to-[#A77B22] px-5 py-3.5 text-xs font-bold text-[#263b51] transition hover:brightness-105"
+              className="mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#8A6420] via-[#FFF0A3] to-[#A77B22] px-5 py-3.5 text-[10px] font-bold text-[#263b51] transition hover:brightness-105"
             >
               GET IN TOUCH
               <ArrowUpRight size={16} />

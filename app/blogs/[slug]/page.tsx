@@ -72,7 +72,7 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
       <div className="mx-auto w-full max-w-375 px-4 pt-24 pb-8 sm:px-8 sm:pt-28 sm:pb-12 lg:px-12 lg:pt-32 xl:px-16">
         <Link
           href="/blogs"
-          className="mb-4 mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors duration-300 hover:border-amber-300 hover:bg-amber-100 hover:text-gold"
+          className="mb-4 mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs lg:text-sm font-medium text-zinc-700 transition-colors duration-300 hover:border-amber-300 hover:bg-amber-100 hover:text-gold"
         >
           <span aria-hidden="true">←</span>
           Back to blogs
@@ -82,7 +82,7 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
           {/* Main blog article */}
           <article className="min-w-0">
             <header className="w-full">
-              <p className="text-sm font-medium text-zinc-500">
+              <p className="text-xs lg:text-sm font-medium text-zinc-500">
                 {blog.category}
                 {blog.publishedAt && (
                   <>
@@ -94,7 +94,7 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
 
               <h1
                 style={{ fontFamily: "Epika" }}
-                className="mt-4 text-3xl font-semibold leading-tight text-zinc-950 sm:text-4xl lg:text-5xl"
+                className="mt-4 text-2xl font-semibold leading-tight text-zinc-950 sm:text-4xl lg:text-5xl"
               >
                 {blog.title}
               </h1>
