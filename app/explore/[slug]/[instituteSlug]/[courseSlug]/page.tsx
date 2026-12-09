@@ -130,6 +130,35 @@ function DescriptionContent({ node }: { node: DescriptionNode }) {
         </blockquote>
       );
 
+    // TABLE SUPPORT
+    case "table":
+      return (
+        <div className="my-8 w-full overflow-x-auto rounded-xl border border-zinc-300">
+          <table className="w-full min-w-125 border-collapse text-left text-sm">
+            <tbody>{children}</tbody>
+          </table>
+        </div>
+      );
+
+    case "tableRow":
+      return (
+        <tr className="border-b border-zinc-300 last:border-b-0">{children}</tr>
+      );
+
+    case "tableHeader":
+      return (
+        <th className="border border-zinc-300 bg-zinc-100 px-5 py-4 font-semibold text-zinc-900">
+          {children}
+        </th>
+      );
+
+    case "tableCell":
+      return (
+        <td className="border border-zinc-300 px-5 py-4 text-zinc-600">
+          {children}
+        </td>
+      );
+
     case "hardBreak":
       return <br />;
 
