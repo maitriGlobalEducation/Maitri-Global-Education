@@ -16,6 +16,7 @@ import Image from "next/image";
 
 const navLinks = [
   { title: "HOME", href: "/" },
+  { title: "EXPLORE", href: "/explore" },
   { title: "SCHOLARSHIPS", href: "/scholarships" },
   { title: "EVENTS", href: "/events" },
   { title: "BLOGS", href: "/blogs" },
@@ -145,138 +146,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
 
         {/* Desktop navigation */}
         <div className="hidden items-center gap-1 lg:flex">
-          {navLinks.slice(0, 1).map((item) => {
-            const active = isActiveLink(item.href);
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group relative rounded-full px-3 py-3 text-[11px] font-semibold tracking-[0.12em] transition-colors duration-200 xl:px-4 xl:text-xs ${
-                  active ? "text-white" : "text-white/75 hover:text-white"
-                }`}
-              >
-                {item.title}
-                <span
-                  className={`absolute inset-x-4 bottom-1 h-px origin-center bg-[#D4AF37] transition-transform duration-300 ${
-                    active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  }`}
-                />
-              </Link>
-            );
-          })}
-
-          {/* Explore mega menu trigger */}
-          <div
-            className="relative"
-            onMouseEnter={() => setExploreOpen(true)}
-            onMouseLeave={() => setExploreOpen(false)}
-          >
-            <button
-              type="button"
-              aria-expanded={exploreOpen}
-              aria-controls="desktop-explore-menu"
-              onClick={() => setExploreOpen((previous) => !previous)}
-              onFocus={() => setExploreOpen(true)}
-              className={`group relative inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-3 text-[11px] font-semibold tracking-[0.12em] transition-colors xl:px-4 xl:text-xs ${
-                exploreOpen ||
-                pathname.startsWith("/explore") ||
-                pathname.startsWith("/courses")
-                  ? "text-white"
-                  : "text-white/75 hover:text-white"
-              }`}
-            >
-              EXPLORE
-              <ChevronDown
-                size={14}
-                className={`transition-transform duration-200 ${
-                  exploreOpen ? "rotate-180" : ""
-                }`}
-              />
-              <span className="absolute inset-x-4 bottom-1 h-px origin-center scale-x-0 bg-[#D4AF37] transition-transform duration-300 group-hover:scale-x-100" />
-            </button>
-
-            {/* Desktop mega menu */}
-            <div
-              id="desktop-explore-menu"
-              className={`absolute left-1/2 top-full w-[min(100vw-2rem,1240px)] -translate-x-1/2 pt-3 transition-all duration-200 ${
-                exploreOpen
-                  ? "visible translate-y-0 opacity-100"
-                  : "invisible -translate-y-2 opacity-0"
-              }`}
-            >
-              <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-b-xl border border-zinc-100 bg-white p-5 text-zinc-800 shadow-2xl sm:p-6 lg:p-7">
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-[2fr_1fr]">
-                  {/* Explore College */}
-                  <div>
-                    <div className="mb-4 flex items-center justify-between border-b border-dashed border-zinc-300 pb-2">
-                      <h2 className="text-[#D4AF37] text-xs font-bold uppercase tracking-wide">
-                        Explore College
-                      </h2>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {exploreAreas.map((area) => (
-                        <Link
-                          key={area._id}
-                          href={`/explore/${area.slug}`}
-                          onClick={() => setExploreOpen(false)}
-                          className="group flex min-h-22 flex-col items-center justify-center gap-2 rounded-md bg-white px-3 py-4 text-center shadow-[0_5px_25px_rgba(0,0,0,0.08)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(0,0,0,0.12)]"
-                        >
-                          {area.image ? (
-                            <Image
-                              src={area.image}
-                              alt={area.name}
-                              width={56}
-                              height={56}
-                              className="size-12 rounded-md object-cover transition-transform duration-200 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="flex size-14 items-center justify-center rounded-md bg-[#D4AF37]/10 text-lg font-semibold text-[#D4AF37]">
-                              {area.name.charAt(0)}
-                            </div>
-                          )}
-
-                          <span className="text-sm leading-5 text-zinc-700 group-hover:text-[#d8b133]">
-                            {area.name}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Maitri Courses */}
-                  <div>
-                    <div className="mb-4 border-b border-dashed border-zinc-300 pb-2">
-                      <h2 className="text-xs font-bold uppercase tracking-wide text-[#D4AF37]">
-                        Maitri Courses
-                      </h2>
-                    </div>
-
-                    <div className="space-y-3">
-                      {maitriCourses.map(({ title, href, Icon }) => (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={() => setExploreOpen(false)}
-                          className="group flex min-h-11 items-center justify-center gap-2 rounded-md bg-white px-4 py-3 text-center shadow-[0_5px_25px_rgba(0,0,0,0.08)] transition duration-200 hover:-translate-y-0.5 hover:text-[#d3ad31] hover:shadow-[0_8px_28px_rgba(0,0,0,0.12)]"
-                        >
-                          <Icon
-                            size={17}
-                            strokeWidth={1.5}
-                            className="text-[#D4AF37] md:hidden"
-                          />
-                          <span className="text-sm">{title}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {navLinks.slice(1).map((item) => {
+          {navLinks.map((item) => {
             const active = isActiveLink(item.href);
 
             return (
@@ -328,24 +198,24 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
       >
         <div className="min-h-0 overflow-hidden">
           <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto bg-black border-t border-white/10 px-5 pb-5 pt-2 shadow-2xl sm:px-8">
-            {navLinks.slice(0, 1).map((item) => (
+            {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={closeMobileMenu}
-                className={`flex items-center justify-between border-b border-white/10 py-4 text-[10px] font-medium tracking-[0.12em] ${
+                className={`flex items-center justify-between border-b border-white/10 py-4 text-[10px] font-medium tracking-[0.12em] transition-colors ${
                   isActiveLink(item.href)
                     ? "text-[#D4AF37]"
                     : "text-white/80 hover:text-white"
                 }`}
               >
-                {item.title}
+                <span>{item.title}</span>
                 <ArrowUpRight size={16} className="text-white/45" />
               </Link>
             ))}
 
             {/* Mobile Explore accordion */}
-            <div className="border-b border-white/10">
+            {/* <div className="border-b border-white/10">
               <button
                 type="button"
                 aria-expanded={mobileExploreOpen}
@@ -434,9 +304,9 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
-            {navLinks.slice(1).map((item) => (
+            {/* {navLinks.slice(1).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -450,7 +320,7 @@ export default function Navbar({ exploreAreas }: NavbarProps) {
                 <span>{item.title}</span>
                 <ArrowUpRight size={16} className="text-white/45" />
               </Link>
-            ))}
+            ))} */}
 
             <Link
               href="/contact"

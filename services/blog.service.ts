@@ -1,7 +1,7 @@
 import "server-only";
 
 import { connectDB } from "@/lib/mongodb";
-import Blog from "@/src/models/Blog";
+import Blog from "@/models/Blog";
 import { logTiming } from "@/lib/timing";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, BLOG_CACHE_SECONDS } from "@/lib/cache-tags";
