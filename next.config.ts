@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "maitri-global-assets-2026.s3.ap-south-1.amazonaws.com",
       },
+      {
+        protocol: "https",
+        hostname: "d2gftmnx3cmf9w.cloudfront.net",
+      },
     ],
   },
 };
