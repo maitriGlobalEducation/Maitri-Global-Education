@@ -4,6 +4,7 @@ import AboutServicesSection from "@/components/Services Page Components/Services
 import Testimonials from "@/components/Home Page Components/Testimonials";
 import { getPublicTestimonials } from "@/services/testimonial.service";
 import Link from "next/link";
+export const dynamic = "force-dynamic";
 
 const benefits = [
   "Established international education consultancy since 2009.",
