@@ -7,6 +7,7 @@ import BlogContent from "@/components/Blogs Page Components/BlogContent";
 import EventRegistrationForm from "@/components/Events Page Components/EventRegistrationForm";
 import LocalEventDateTime from "@/components/Events Page Components/LocalEventDateTime";
 import Link from "next/link";
+export const dynamic = "force-dynamic";
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;
