@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Phone, Send } from "lucide-react";
 import { siFacebook, siInstagram, siYoutube } from "simple-icons";
 
-import { connectDB } from "@/lib/mongodb";
-import ExploreArea from "@/models/ExploreArea";
+import FooterCareerAreas from "./FooterCareerAreas";
 
 const quickLinks = [
   { label: "Undergraduate Courses", href: "/undergraduate-courses" },
@@ -31,40 +30,7 @@ const courses = [
   { label: "Italian Language Course", href: "/courses/italian-language" },
 ];
 
-export default async function Footer() {
-  await connectDB();
-
-  const areas = await ExploreArea.find({})
-    .select("name slug")
-    .sort({ name: 1 })
-    .lean();
-
-  // Dynamically generate career area links
-  const careerAreas = areas.map((area) => ({
-    label: area.name,
-    href: `/areas/${area.slug}`,
-  }));
-
-  // Footer sections
-  const footerSections = [
-    {
-      title: "Quick Links",
-      links: quickLinks,
-    },
-    {
-      title: "Countries",
-      links: countries,
-    },
-    {
-      title: "Career Areas",
-      links: careerAreas,
-    },
-    {
-      title: "Courses",
-      links: courses,
-    },
-  ];
-
+export default function Footer() {
   return (
     <footer className="bg-[#242124] text-white">
       {/* Main footer */}
@@ -124,14 +90,17 @@ export default async function Footer() {
           </div>
         </div>
 
-        {/* Desktop links */}
-        {footerSections.map((section) => (
-          <FooterLinks
-            key={section.title}
-            title={section.title}
-            links={section.links}
-          />
-        ))}
+        {/* Quick Links */}
+        <FooterLinks title="Quick Links" links={quickLinks} />
+
+        {/* Countries */}
+        <FooterLinks title="Countries" links={countries} />
+
+        {/* Career Areas - loaded through API */}
+        <FooterCareerAreas />
+
+        {/* Courses */}
+        <FooterLinks title="Courses" links={courses} />
 
         {/* Newsletter */}
         <div className="mt-10 border-t border-white/10 pt-8 lg:mt-0 lg:border-0 lg:pt-0">
