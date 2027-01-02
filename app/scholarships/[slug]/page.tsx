@@ -5,6 +5,7 @@ import { getPublishedScholarshipBySlug } from "@/services/scholarship.service";
 import BlogContent from "@/components/Blogs Page Components/BlogContent";
 import ScholarshipApplicationForm from "@/components/scholarships/ScholarshipApplicationForm";
 import Link from "next/link";
+export const dynamic = "force-dynamic";
 
 interface ScholarshipPageProps {
   params: Promise<{ slug: string }>;

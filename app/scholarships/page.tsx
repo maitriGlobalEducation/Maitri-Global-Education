@@ -5,6 +5,7 @@ import ScholarshipCard from "@/components/scholarships/ScholarshipCard";
 import { getPublishedScholarships } from "@/services/scholarship.service";
 import FeaturedScholarshipSection from "@/components/Scholarship Page Components/FeaturedScholarshipSection";
 import ScholarshipSupportSection from "@/components/Scholarship Page Components/ScholarshipSupportSection";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Scholarships | Maitri Global Education",
