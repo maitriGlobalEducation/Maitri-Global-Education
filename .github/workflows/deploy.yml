@@ -1,11 +1,19 @@
-name: AWS SSH Connection Test
+name: Deploy Maitri Global Education
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
+concurrency:
+  group: maitri-production-deployment
+  cancel-in-progress: false
+
 jobs:
-  test-connection:
+  deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Setup SSH
@@ -18,7 +26,27 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Test AWS connection
+      - name: Deploy to AWS
         run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
-            "whoami && cd /var/www/maitri-global-education && pwd && pm2 status"
+          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+            set -e
+
+            cd /var/www/maitri-global-education
+
+            echo "Pulling latest code..."
+            git pull --ff-only origin main
+
+            echo "Installing dependencies..."
+            npm ci
+
+            echo "Building Next.js..."
+            npm run build
+
+            echo "Restarting application..."
+            pm2 restart maitri-global --update-env
+
+            echo "Saving PM2 configuration..."
+            pm2 save
+
+            echo "Deployment completed successfully!"
+          EOF
