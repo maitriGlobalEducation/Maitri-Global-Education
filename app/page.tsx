@@ -20,6 +20,7 @@ import { getPublicTestimonials } from "@/services/testimonial.service";
 import { getPublishedScholarships } from "@/services/public-scholarship.service";
 import { getPublishedEvents } from "@/services/event.service";
 import { Metadata } from "next";
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const homepage = await getPublicHomepage();

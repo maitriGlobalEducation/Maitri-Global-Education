@@ -10,21 +10,23 @@ export async function GET() {
     await connectDB();
 
     const areas = await ExploreArea.find({})
-      .select("name slug")
+      .select("name slug image.url")
       .sort({ name: 1 })
       .lean();
 
-    return NextResponse.json(
-      areas.map((area) => ({
-        name: area.name,
-        slug: area.slug,
-      })),
-    );
+    const formattedAreas = areas.map((area) => ({
+      _id: String(area._id),
+      name: area.name,
+      slug: area.slug,
+      image: area.image?.url ?? "",
+    }));
+
+    return NextResponse.json(formattedAreas);
   } catch (error) {
-    console.error("Failed to fetch footer career areas:", error);
+    console.error("Failed to fetch explore areas:", error);
 
     return NextResponse.json(
-      { message: "Failed to fetch career areas" },
+      { message: "Failed to fetch explore areas" },
       { status: 500 },
     );
   }
