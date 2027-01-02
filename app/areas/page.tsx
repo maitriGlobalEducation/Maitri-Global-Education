@@ -6,6 +6,8 @@ import Link from "next/link";
 
 import { ArrowRight, GraduationCap } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function AreasPage() {
   await connectDB();
 

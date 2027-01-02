@@ -8,6 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, GraduationCap } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ areaSlug: string }>;
 };

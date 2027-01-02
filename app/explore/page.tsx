@@ -9,6 +9,8 @@ import ExploreArea from "@/models/ExploreArea";
 
 import InstituteListing from "./_components/InstituteListing";
 
+export const dynamic = "force-dynamic";
+
 type Props = {
   searchParams: Promise<{
     page?: string;

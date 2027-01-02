@@ -7,46 +7,134 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: maitri-production-deployment
+  group: maitri-deployment
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
 
     steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Prepare standalone build
+        run: |
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+
+          if [ -d public ]; then
+            cp -a public .next/standalone/public
+          fi
+
+      - name: Package build
+        run: tar -czf deploy.tar.gz -C .next/standalone .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maitri-build
+          path: deploy.tar.gz
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: maitri-build
+
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
 
-      - name: Add server to known hosts
+      - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
           ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Deploy to AWS
+      - name: Upload build
         run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+          scp deploy.tar.gz \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/tmp/maitri-deploy.tar.gz"
+
+      - name: Deploy application
+        run: |
+          ssh "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" << 'EOF'
             set -e
 
-            cd /var/www/maitri-global-education
+            BASE="/var/www/maitri-global-education"
+            RELEASE="$BASE/releases/$(date +%Y%m%d%H%M%S)"
+            PREVIOUS_RELEASE=""
 
-            echo "Pulling latest code..."
-            git pull --ff-only origin main
+            if [ -L "$BASE/current" ]; then
+              PREVIOUS_RELEASE=$(readlink -f "$BASE/current")
+            fi
 
-            echo "Installing dependencies..."
-            npm ci
+            mkdir -p "$BASE/releases" "$RELEASE"
 
-            echo "Building Next.js..."
-            npm run build
+            echo "Extracting build..."
+            tar -xzf /tmp/maitri-deploy.tar.gz -C "$RELEASE"
+
+            echo "Copying production environment..."
+            cp "$BASE/.env.production" "$RELEASE/.env.production"
+
+            echo "Switching release..."
+            ln -sfn "$RELEASE" "$BASE/current-new"
+            mv -Tf "$BASE/current-new" "$BASE/current"
 
             echo "Restarting application..."
-            pm2 restart maitri-global --update-env
+            pm2 delete maitri-global || true
 
-            echo "Saving PM2 configuration..."
+            cd "$RELEASE"
+            PORT=3000 HOSTNAME=127.0.0.1 \
+              pm2 start server.js --name maitri-global --cwd "$RELEASE"
+
+            echo "Checking application health..."
+
+            HEALTHY=false
+
+            for i in $(seq 1 15); do
+              if node -e 'fetch("http://127.0.0.1:3000/").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'; then
+                HEALTHY=true
+                break
+              fi
+              sleep 2
+            done
+
+            if [ "$HEALTHY" != "true" ]; then
+              echo "Deployment failed. Rolling back..."
+
+              pm2 delete maitri-global || true
+
+              if [ -n "$PREVIOUS_RELEASE" ]; then
+                PORT=3000 HOSTNAME=127.0.0.1 \
+                  pm2 start "$PREVIOUS_RELEASE/server.js" \
+                  --name maitri-global --cwd "$PREVIOUS_RELEASE"
+
+                ln -sfn "$PREVIOUS_RELEASE" "$BASE/current"
+              else
+                cd "$BASE"
+                pm2 start npm --name maitri-global -- start
+              fi
+
+              pm2 save
+              exit 1
+            fi
+
             pm2 save
+            rm -f /tmp/maitri-deploy.tar.gz
 
-            echo "Deployment completed successfully!"
+            echo "Deployment successful!"
           EOF

@@ -8,6 +8,8 @@ import { connectDB } from "@/lib/mongodb";
 import BlogContent from "@/components/Blogs Page Components/BlogContent";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 interface AreaReference {
   areaId: mongoose.Types.ObjectId;
   slug: string;

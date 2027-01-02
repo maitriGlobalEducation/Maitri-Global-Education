@@ -243,13 +243,6 @@ export default async function Footer() {
             >
               Terms & Conditions
             </Link>
-            <Link
-              href="#"
-              target="_blank"
-              className="transition-opacity hover:opacity-75"
-            >
-              Just a test
-            </Link>
           </div>
         </div>
       </div>

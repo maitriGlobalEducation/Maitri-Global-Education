@@ -8,6 +8,8 @@ import ExploreCourse from "@/models/ExploreCourse";
 import { connectDB } from "@/lib/mongodb";
 import BlogContent from "@/components/Blogs Page Components/BlogContent";
 
+export const dynamic = "force-dynamic";
+
 interface CoursePageProps {
   params: Promise<{
     slug: string;
