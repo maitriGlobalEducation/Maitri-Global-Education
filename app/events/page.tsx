@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import ExploreEvents from "@/components/Events Page Components/ExploreEvents";
 import { getPublishedEvents } from "@/services/event.service";
 import FeaturedEventSection from "@/components/Events Page Components/FeaturedEventSection";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Events | Maitri Global Education",
